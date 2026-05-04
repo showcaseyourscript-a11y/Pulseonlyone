@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Hub | Roblox Script Elite</title>
+    <!-- Tailwind CSS 4 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        @theme {
+            --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+            --font-display: "Outfit", sans-serif;
+            --font-heading: "Space Grotesk", sans-serif;
+            --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        }
+
+        :root {
+            --background: #050505;
+            --foreground: #ffffff;
+            --accent: #00d2ff;
+            --accent-glow: rgba(0, 210, 255, 0.2);
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--foreground);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+        }
+
+        .glow-pulse { box-shadow: 0 0 30px var(--accent-glow); }
+        .text-glow { text-shadow: 0 0 15px var(--accent-glow); }
+        .glass {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- Загрузка React и библиотек через ESM -->
+    <script type="module">
+        import React, { useState, useEffect } from 'https://esm.sh/react@18.2.0';
+        import ReactDOM from 'https://esm.sh/react-dom@18.2.0/client';
+        import { motion, AnimatePresence } from 'https://esm.sh/framer-motion@10.12.16';
+        import { 
+            Terminal, Copy, Check, ShieldCheck, Zap, Globe, LayoutGrid, Lock, Cpu
+        } from 'https://esm.sh/lucide-react@0.263.1';
+
+        const SCRIPT_LOADER = 'loadstring(game:HttpGet("https://api.jnkie.com/api/v1/luascripts/public/235d084e4db7db10973bed5f14cc399f9fb02cf70e1150b0514ed7b9e8cf977f/download"))()';
+
+        const Navbar = () => (
+            <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 py-6 glass border-b border-white/5">
+                <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-[#00d2ff] rounded-lg flex items-center justify-center glow-pulse">
+                        <Terminal size={18} className="text-black" />
+                    </div>
+                    <span className="font-display font-black text-2xl tracking-tighter italic uppercase">PULSE</span>
+                </div>
+                <div className="hidden md:flex items-center gap-8 font-medium text-xs tracking-widest text-zinc-400">
+                    <a href="#home" className="hover:text-cyan-400 transition-colors uppercase">Главная</a>
+                    <a href="#scripts" className="hover:text-cyan-400 transition-colors uppercase">Скрипт</a>
+                    <a href="#games" className="hover:text-cyan-400 transition-colors uppercase">Игры</a>
+                    <a href="#status" className="hover:text-cyan-400 transition-colors flex items-center gap-1.5 uppercase">
+                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
+                        Статус
+                    </a>
+                </div>
+                <a href="https://dsc.gg/pulsehub" target="_blank" className="px-6 py-2 border border-cyan-500/30 text-cyan-400 rounded-full text-[10px] font-bold hover:bg-cyan-500/10 transition-all uppercase tracking-widest">
+                    Discord
+                </a>
+            </nav>
+        );
+
+        const GameCard = ({ title, description, features, iconUrl }) => (
+            <div className="p-8 rounded-2xl bg-[#0a0a0a] border border-white/5 hover:border-cyan-500/30 transition-all group flex flex-col md:flex-row gap-8 items-start relative overflow-hidden">
+                <div className="w-full md:w-32 h-32 flex-shrink-0 rounded-2xl overflow-hidden border border-white/10 group-hover:border-cyan-500/40">
+                    <img src={iconUrl} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                </div>
+                <div className="flex-1">
+                    <h3 className="font-display font-black text-2xl mb-2 tracking-tighter italic text-cyan-400 uppercase">{title}</h3>
+                    <p className="text-zinc-400 text-sm mb-6 leading-relaxed max-w-lg">{description}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+                        {features.map((f, i) => (
+                            <div key={i} className="flex items-center gap-2 text-xs text-zinc-500">
+                                <div className="w-1 h-1 rounded-full bg-cyan-500" /> {f}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+
+        const App = () => {
+            const [copied, setCopied] = useState(false);
+            const handleCopy = () => {
+                navigator.clipboard.writeText(SCRIPT_LOADER);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            };
+
+            return (
+                <div className="min-h-screen selection:bg-cyan-600/30">
+                    <div className="fixed inset-0 pointer-events-none -z-10">
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-cyan-600/10 blur-[130px] rounded-full" />
+                    </div>
+                    
+                    <Navbar />
+
+                    <main className="pt-40 pb-20 px-6 max-w-7xl mx-auto">
+                        <section id="home" className="text-center mb-20">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold text-cyan-400 mb-8 uppercase tracking-widest">
+                                <Zap size={12} fill="currentColor" /> <span>STABLE RELEASE V2.4.1</span>
+                            </div>
+                            <h1 className="font-display font-black text-6xl md:text-8xl mb-6 tracking-tighter leading-[0.95] bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent italic uppercase">
+                                PULSE SCRIPT <br /> HUB
+                            </h1>
+                            <p className="text-zinc-400 text-lg md:text-xl max-w-2xl mx-auto mb-12 font-medium">
+                                Премиальное решение для Zoo, Oof и Dive Down. <br className="hidden md:block" />
+                                Лучшая производительность, безопасность и уникальные функции.
+                            </p>
+
+                            <div 
+                                onClick={handleCopy} 
+                                className="max-w-3xl mx-auto relative group cursor-pointer"
+                                id="scripts"
+                            >
+                                <div className="absolute -inset-1 bg-gradient-to-r from-cyan-600 to-cyan-400 opacity-0 group-hover:opacity-10 blur-xl transition duration-500" />
+                                <div className="relative bg-[#0a0a0a] border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+                                    <div className="flex items-center justify-between px-6 py-4 bg-white/5 border-b border-white/5">
+                                        <div className="flex gap-2">
+                                            <div className="w-3 h-3 rounded-full bg-red-500/50" />
+                                            <div className="w-3 h-3 rounded-full bg-yellow-500/50" />
+                                            <div className="w-3 h-3 rounded-full bg-green-500/50" />
+                                        </div>
+                                        <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest font-bold">Loader Script v2.4.1</span>
+                                        <div className="w-12" />
+                                    </div>
+                                    <div className="p-10 text-left relative group/script text-cyan-200 font-mono text-sm break-all leading-relaxed whitespace-pre-wrap">
+                                        {SCRIPT_LOADER}
+                                        <div className="absolute top-6 right-8 opacity-100 md:opacity-0 group-hover/script:opacity-100 transition-all font-sans">
+                                            <button className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-black rounded-lg text-xs font-bold shadow-lg shadow-cyan-600/20 active:scale-95">
+                                                {copied ? "COPIED" : "COPY SCRIPT"}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <div className="max-w-xl mx-auto flex justify-center space-x-12 mb-32">
+                            <div className="text-center">
+                                <p className="text-[10px] text-zinc-500 uppercase tracking-widest mb-2 font-bold">Статус</p>
+                                <p className="font-bold text-sm text-green-400 uppercase">Online</p>
+                            </div>
+                            <div className="text-center">
+                                <p className="text-[10px] text-zinc-500 uppercase tracking-widest mb-2 font-bold">Активных Юзеров</p>
+                                <p className="font-bold text-sm text-white">54</p>
+                            </div>
+                            <div className="text-center">
+                                <p className="text-[10px] text-zinc-500 uppercase tracking-widest mb-2 font-bold">Аптайм</p>
+                                <p className="font-bold text-sm text-white">99.98%</p>
+                            </div>
+                        </div>
+
+                        <section id="games" className="mb-32">
+                            <div className="text-center mb-16">
+                                <h2 className="font-display font-bold text-4xl mb-4 italic uppercase tracking-tighter text-glow text-cyan-400">Supported Games</h2>
+                            </div>
+                            <div className="grid gap-8 max-w-5xl mx-auto">
+                                <GameCard 
+                                    title="Dive Down"
+                                    description="Лучшая утилита для Dive Down в мире. Огромные скорости фарма и уникальная охота за рыбой."
+                                    iconUrl="https://tr.rbxcdn.com/180af45e053d2d14bc3a4e931b26955a/420/420/Image/Png"
+                                    features={["Фарм денег (3B/сек)", "Телепорт по локациям", "Fish Collect Aura", "Fish Hunt (Scan)", "Server Hop"]}
+                                />
+                                <GameCard 
+                                    title="Zoo Or Oof"
+                                    description="Преимущество в бою и движении. Легитный аимбот и секретные функции перемещения."
+                                    iconUrl="https://tr.rbxcdn.com/1360668731/420/420/Image/Png"
+                                    features={["Behind Keeper (28 studs)", "Kill All", "Legit Aimbot", "Safe AutoFarm", "Safe Spot & NoClip"]}
+                                />
+                            </div>
+                        </section>
+                    </main>
+
+                    <footer className="border-t border-white/5 py-12 px-12 text-center md:text-left">
+                        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center md:items-end gap-8">
+                            <div>
+                                <span className="font-display font-black text-xl italic tracking-tighter block mb-2">PULSE HUB</span>
+                                <div className="text-[10px] text-zinc-600 font-mono tracking-widest uppercase">© 2026 PULSE SCRIPT HUB. ALL RIGHTS RESERVED.</div>
+                            </div>
+                            <span className="text-[10px] text-cyan-400 font-bold uppercase tracking-widest">Secure Encryption Enabled</span>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
